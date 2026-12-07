@@ -16,6 +16,14 @@
       this.lights=document.createElement('div');this.lights.className='scene-lights';this.lights.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)this.lights.append(document.createElement('i'));this.stage.append(this.lights);
       const curtains=document.createElement('div');curtains.className='lite-closed-curtains';curtains.setAttribute('aria-hidden','true');
       this.stage.prepend(curtains);
+      if(window.BirthdayPortrait) {
+        [1,2].forEach(index=>window.BirthdayPortrait.load(index).then(img=>{
+          if(!img)return;
+          img.className='wall-photo-patch '+(index===1?'day-frame':'night-frame');
+          img.alt='墙上的生日相框';
+          this.stage.prepend(img);
+        }));
+      }
       const ornaments=document.createElement('div');ornaments.className='panorama-ornaments';ornaments.setAttribute('aria-hidden','true');
       ornaments.innerHTML='<svg class="panorama-clock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#d7b47f" stroke="#b68950" stroke-width="3"/><circle cx="50" cy="50" r="43" fill="#dcbb85" stroke="#6e4b2c" stroke-width="1"/><path d="M50 10v7m0 66v7M10 50h7m66 0h7" stroke="#6e4b2c" stroke-width="2"/><path class="ph" d="M50 54V29" stroke="#4f352b" stroke-width="4" stroke-linecap="round"/><path class="pm" d="M50 56V19" stroke="#4f352b" stroke-width="2.5" stroke-linecap="round"/><path class="ps" d="M50 57V14" stroke="#aa4f39" stroke-width="1.3"/><circle cx="50" cy="50" r="3" fill="#6e4b2c"/></svg><svg class="panorama-cake" viewBox="0 0 152 158"><ellipse cx="77" cy="141" rx="66" ry="12" fill="#492916" opacity=".8"/><ellipse cx="75" cy="131" rx="65" ry="13" fill="#f0c383" stroke="#9a6232" stroke-width="3"/><path d="M18 87q58-21 116 0v35q-58 29-116 0z" fill="#c57e58" stroke="#8d522c" stroke-width="2"/><path d="M18 92q58 22 116 0v9q-58 20-116 0z" fill="#edb287"/><ellipse cx="76" cy="87" rx="58" ry="20" fill="#ffe3b6" stroke="#bf8955" stroke-width="3"/><circle cx="43" cy="85" r="4" fill="#a84e3d"/><circle cx="110" cy="85" r="4" fill="#a84e3d"/><path d="M76 84V60" stroke="#a56036" stroke-width="10" stroke-linecap="round"/><path d="M76 82V60" stroke="#e7c084" stroke-width="6" stroke-linecap="round"/><path class="panorama-flame" d="M77 34q-13 17-2 20q13-2 2-20z" fill="#ffe7a2" stroke="#ffa84c" stroke-width="2"/></svg>';
       this.stage.append(ornaments);this.handNodes=['.ph','.pm','.ps'].map(q=>ornaments.querySelector(q));

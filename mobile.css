@@ -317,3 +317,8 @@ html.playing.sideways .wish-candle-stage{width:min(100%,calc(var(--screen-w) * .
 .growth-editor-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .growth-save{background:#516b58;border-color:#516b58;color:#fff8e8}
 #modal-body .growth-editor-status,.growth-editor-status{font-size:12px;margin:4px 0 0;line-height:1.4;color:#664a33}
+
+/* Precisely aligned with the rendered 1120 x 630 room in lite mode. */
+.lite-stage .wall-photo-patch{position:absolute;left:4.285714%;top:22.063492%;width:16.964286%;height:28.095238%;object-fit:fill;pointer-events:none}
+.lite-stage .night-frame,.lite-room.cake-out .day-frame{display:none}
+.lite-room.cake-out .night-frame{display:block}

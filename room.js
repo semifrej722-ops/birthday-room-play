@@ -539,8 +539,21 @@
         this.softBox(0,0,.048,w+.005,h+.005,.029,'#a0784f',f,.012);
         this.softBox(0,0,.065,w-.074,h-.074,.019,'#d0b78e',f,.006);
         const canvas=this.plane(0,0,.078,w-.19,h-.19,texture,f);canvas.material.bumpMap=texture;canvas.material.bumpScale=.004;canvas.material.roughness=.95;
+        return f;
       };
-      hang(-6.18,2.64,.0,2.0,1.39,Math.PI/2,picture);
+      const leftArt=hang(-6.18,2.64,.0,2.0,1.39,Math.PI/2,picture);
+      window.BirthdayPortrait?.load(0).then(photo=>{
+        if(!photo)return;
+        const portrait=this.texture((c,w,h)=>{
+          c.fillStyle='#e9dfc6';c.fillRect(0,0,w,h);
+          const k=Math.min((w-85)/photo.width,(h-108)/photo.height);
+          const pw=photo.width*k,ph=photo.height*k;
+          c.drawImage(photo,(w-pw)/2,(h-ph)/2,pw,ph);
+        },568,800);
+        this.scene.remove(leftArt);
+        hang(-6.18,2.64,.0,1.23,1.69,Math.PI/2,portrait);
+        this.renderer.shadowMap.needsUpdate=true;
+      });
       hang(6.15,2.28,-1.42,1.64,1.16,-Math.PI/2,picture);
       hang(6.15,2.12,.30,.82,.97,-Math.PI/2,botanical);
       this.box(6.05,1.35,-.61,.32,.069,2.64,'#bd9e79',this.scene,false);
