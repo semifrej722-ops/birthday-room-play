@@ -1,6 +1,7 @@
 (async function(){
   'use strict';
   if(window.BirthdayInvite && !await window.BirthdayInvite.open())return;
+  const brother=window.BirthdayInvite?.brother?window.BrotherCopy:null;
   const by=id=>document.getElementById(id);
   const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
   const seenName=(window.BirthdayClock.invitation().get('to')||'').trim();
@@ -32,6 +33,14 @@
     plant:['窗边的花','按自己的季节','窗边那盆花开得很慢。慢到能看清每一片花瓣，不耽误它好看。'],
     music:['旧唱片','把今天留住','喜欢的歌听完了，可以再放一遍。喜欢的事，也不必急着给它一个理由。']
   };
+  if(brother){
+    for(const [id,[title,text]] of Object.entries(brother.memories))notes[id]=[notes[id][0],title,text];
+    by('cover-title').textContent=brother.coverTitle;
+    by('cover-caption').textContent=brother.coverCaption;
+    document.querySelectorAll('#ending-letter > p:not([id]):not(.sign)').forEach((p,i)=>{p.textContent=brother.letter[i];});
+    const sign=document.querySelector('#ending-letter .sign');
+    sign.replaceChildren(node('small',brother.signature));
+  }
   const ids=Object.keys(notes);
   const spots=[
     ['letter','桌上的小纸条',13,75,'✉'],['books','四季书架',17,32,'Ⅱ'],['clock','墙上的钟',85,21,'◷'],
@@ -43,15 +52,15 @@
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,motion?0:ms));
   const buttons=new Map();
   by('dedication').textContent=name==='寿星'?'致今天的寿星':'致 '+name;
-  by('old-room').href='room-3d.html?v=compact'+location.hash;
+  by('old-room').href='room-3d.html?v=brother'+location.hash;
   function page(id){for(const x of ['cover','room-screen','ending'])by(x).hidden=x!==id;window.scrollTo(0,0);}
   function detachRoom(){
     acceptingProgress=false;clearTimeout(roomTimer);by('room-loading').hidden=true;stage.hidden=true;stage.removeAttribute('src');shell.hidden=false;document.body.classList.remove('in-gift-room');
   }
   function walkIn(){
-    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=compact'+location.hash;
+    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=brother'+location.hash;
     by('room-loading').hidden=false;by('room-direct').hidden=true;
-    by('room-direct').href='./room-3d.html?v=compact'+location.hash;
+    by('room-direct').href='./room-3d.html?v=brother'+location.hash;
     clearTimeout(roomTimer);roomTimer=setTimeout(()=>{by('room-direct').hidden=false;},6500);
     shell.hidden=true;stage.hidden=false;document.body.classList.add('in-gift-room');score.setPhase('room');opening=false;
   }
@@ -116,7 +125,7 @@
     tone([392]);
     if(state.collected.includes(id)){card(id);return;}
     if(id==='letter'){
-      modal('亲爱的 '+name,'欢迎来到你的二十岁。房间里有五样东西，想分别对你说一句话。第一句，先藏在这封信里。','第一封信');
+      modal(brother?'兄弟，生日快乐！':'亲爱的 '+name,brother?brother.entrance[1]:'欢迎来到你的二十岁。房间里有五样东西，想分别对你说一句话。第一句，先藏在这封信里。','第一封信');
       action('把这封信收好',()=>earn(id));
     }else if(id==='books'){
       modal('把四季放回书架','书签上写着：从春天开始，顺着四季读完。','书架上的小谜题');
@@ -164,7 +173,7 @@
     by('ending-subtitle').textContent=done?'可现在读生日信，也可以先回小屋逛。':'不用说出来，给未来的自己就好。';
     if(done){
       score.setPhase(letterRead?'ending':'ending-wait');
-      by('birthday-salutation').textContent=name==='寿星'?'给今天的你：':name+'，见字如面。';
+      by('birthday-salutation').textContent=brother?'给我兄弟 '+name+'：':name==='寿星'?'给今天的你：':name+'，见字如面。';
       const personal=by('letter-personal-line');
       const lastLine={'愿你有勇气':'你留了一点勇气给未来。不用什么都不怕，想做的事，先试一小步就好。','愿你有闲暇':'你留了一点闲暇给未来。愿你还有不看时间的午后，也有不必交代去处的散步。','愿你有好奇心':'你留了一点好奇心给未来。愿你还会为了看看巷子尽头是什么，拐进一条陌生的小路。'}[roomEnding?.postcard];
       personal.hidden=!lastLine;personal.textContent=lastLine||'';

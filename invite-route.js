@@ -6,13 +6,16 @@
   const salt='nsYbapmzT3pd2rCIavaOg4xY';
   const bytes=new TextEncoder();
   const fingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode(salt+'\0'+value))),x=>x.toString(16).padStart(2,'0')).join('');
+  let brother=false;
   const available=(async()=>{
     if(!p.has('to'))return true;
     if(!globalThis.crypto?.subtle)return null;
     if(await fingerprint(address)!=='a0fb49b17f558c06b7cdee85f2f435ec87911f7fae944f0f43b003c04eb2c4cb')return true;
-    return /^[A-Za-z0-9_-]{43}$/.test(token)&&await fingerprint(token)==='b4a202d9df69a84c8a054fbd46c7b2d7ca6889b2180087d87054284b824f0682';
+    brother=/^[A-Za-z0-9_-]{43}$/.test(token)&&await fingerprint(token)==='b4a202d9df69a84c8a054fbd46c7b2d7ca6889b2180087d87054284b824f0682';
+    return brother;
   })().catch(()=>null);
   window.BirthdayInvite={
+    get brother(){return brother;},
     async open(){
       const allow=await available;
       if(allow)return true;
