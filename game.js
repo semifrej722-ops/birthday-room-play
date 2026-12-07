@@ -1,5 +1,6 @@
-(function () {
+(async function () {
   'use strict';
+  if(window.BirthdayInvite && !await window.BirthdayInvite.open())return;
   const IDS=['letter','books','drawer','plant','music'];
   const keyFor=name=>'birthday-room.web.v1:'+name;
   const NOTES={'愿你有勇气':'勇气','愿你有闲暇':'闲暇','愿你有好奇心':'好奇心'};

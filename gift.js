@@ -1,5 +1,6 @@
-(function(){
+(async function(){
   'use strict';
+  if(window.BirthdayInvite && !await window.BirthdayInvite.open())return;
   const by=id=>document.getElementById(id);
   const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
   const seenName=(new URLSearchParams(location.hash.slice(1)).get('to')||'').trim();
@@ -42,15 +43,15 @@
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,motion?0:ms));
   const buttons=new Map();
   by('dedication').textContent=name==='寿星'?'致今天的寿星':'致 '+name;
-  by('old-room').href='room-3d.html?v=replay'+location.hash;
+  by('old-room').href='room-3d.html?v=invite'+location.hash;
   function page(id){for(const x of ['cover','room-screen','ending'])by(x).hidden=x!==id;window.scrollTo(0,0);}
   function detachRoom(){
     acceptingProgress=false;clearTimeout(roomTimer);by('room-loading').hidden=true;stage.hidden=true;stage.removeAttribute('src');shell.hidden=false;document.body.classList.remove('in-gift-room');
   }
   function walkIn(){
-    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=replay'+location.hash;
+    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=invite'+location.hash;
     by('room-loading').hidden=false;by('room-direct').hidden=true;
-    by('room-direct').href='./room-3d.html?v=replay'+location.hash;
+    by('room-direct').href='./room-3d.html?v=invite'+location.hash;
     clearTimeout(roomTimer);roomTimer=setTimeout(()=>{by('room-direct').hidden=false;},6500);
     shell.hidden=true;stage.hidden=false;document.body.classList.add('in-gift-room');score.setPhase('room');opening=false;
   }
@@ -202,7 +203,6 @@
     if(e.persisted&&params.get('ending')!=='room')location.reload();
     else if(e.persisted&&!waitingToTurn){opening=false;by('cover').classList.remove('opening');}
   });
-  window.addEventListener('hashchange',()=>location.reload());
   turnPhone.addEventListener('cancel',e=>{
     e.preventDefault();waitingToTurn=false;opening=false;clearTimeout(turnTimer);turnPhone.close();score.stop();score.rewind();entryTrigger?.focus({preventScroll:true});
   });
