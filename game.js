@@ -5,12 +5,13 @@
   const NOTES={'愿你有勇气':'勇气','愿你有闲暇':'闲暇','愿你有好奇心':'好奇心'};
   const options=new URLSearchParams(location.search);
   const host=(()=>{try{return options.get('embed')==='1'&&window.parent!==window?window.parent.GiftPlayback:null;}catch{return null;}})();
+  const visit=typeof host?.readProgress==='function'&&typeof host?.writeProgress==='function'?host:null;
   const $=id=>document.getElementById(id);
   const element=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
   class HouseGame {
     constructor(config){
       if(IDS.some(id=>!config.memories[id]))throw new Error('小屋的五份心意还没准备好。');
-      this.config=config;this.storageKey=keyFor(config.name);this.migrateProgress();this.keys=new Set();this.started=false;this.modalOpen=false;this.busy=false;this.score=host?.score||new RoomScore();this.conflict=false;
+      this.config=config;this.storageKey=keyFor(config.name);if(!visit)this.migrateProgress();this.keys=new Set();this.started=false;this.modalOpen=false;this.busy=false;this.score=host?.score||new RoomScore();this.conflict=false;
       this.raw=this.readRaw();this.state=this.load(this.raw);const light=new URLSearchParams(location.search).get('mode')==='lite';const pick=target=>this.requestInspect(target.id);
       try{this.scene=light?new LiteBirthdayRoom($('room'),config,pick):new BirthdayRoom($('room'),config,pick);}
       catch{this.scene=new LiteBirthdayRoom($('room'),config,pick);}
@@ -36,7 +37,7 @@
         if(old)localStorage.setItem(migrated,'1');
       }catch{}
     }
-    readRaw(){try{return localStorage.getItem(this.storageKey);}catch{return null;}}
+    readRaw(){if(visit)return visit.readProgress();try{return localStorage.getItem(this.storageKey);}catch{return null;}}
     load(raw){const initial=this.fresh();try{const s=JSON.parse(raw);if(s?.version!==1||!Array.isArray(s.hearts))return initial;initial.hearts=IDS.filter(id=>s.hearts.includes(id));for(const id of Object.keys(initial.effects))initial.effects[id]=s.effects?.[id]===true;initial.postcard=typeof s.postcard==='string'&&Object.prototype.hasOwnProperty.call(NOTES,s.postcard)?s.postcard:'';initial.seen=['clock'].filter(id=>s.seen?.includes(id));initial.opened=s.opened===true;initial.blown=initial.opened&&s.blown===true;initial.wish=typeof s.wish==='string'?s.wish.slice(0,120):'';if(s.player&&['x','z','yaw','pitch'].every(k=>Number.isFinite(s.player[k]))){initial.player={x:Math.max(-5.6,Math.min(5.6,s.player.x)),z:Math.max(-4.1,Math.min(4.1,s.player.z)),yaw:s.player.yaw%(Math.PI*2),pitch:Math.max(-.62,Math.min(.55,s.player.pitch))};}return initial;}catch{return initial;}}
     refreshTitle(){const has=Boolean(this.raw)&&this.raw!=='null';$('continue-button').hidden=!has;$('restart-button').hidden=!has;$('start-button').hidden=has;}
     bind(){
@@ -55,12 +56,12 @@
       window.addEventListener('blur',()=>this.stop());
       document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});
       this.stick=window.PhoneJoystick?new PhoneJoystick($('joystick'),$('stick-knob'),()=>this.started&&!this.modalOpen&&!this.revealing&&!this.lite,()=>this.scene.cancelPath()):null;
-      window.addEventListener('storage',e=>{if(e.key===this.storageKey&&!this.started&&!this.modalOpen){this.raw=this.readRaw();this.state=this.load(this.raw);this.refreshTitle();this.updateHud();}});
+      if(!visit)window.addEventListener('storage',e=>{if(e.key===this.storageKey&&!this.started&&!this.modalOpen){this.raw=this.readRaw();this.state=this.load(this.raw);this.refreshTitle();this.updateHud();}});
     }
     isPhone(){return matchMedia('(max-width: 750px), (pointer: coarse) and (max-width: 1100px)').matches;}
     start(){
       this.raw=this.readRaw();this.state=this.load(this.raw);this.conflict=false;this.started=true;this.entryHint=true;this.score.setPhase('room');
-      const p=this.fresh().player; // Re-enter from the doorway; keep memories, wish and room effects.
+      const p=this.fresh().player; // Enter from the doorway; keep this visit's moments when changing mode.
       this.scene.position={x:p.x,z:p.z};this.scene.yaw=p.yaw;this.scene.pitch=p.pitch;this.scene.setProgress(this.state);
       $('invitation').hidden=true;$('play-ui').hidden=false;this.scene.active=true;document.documentElement.classList.toggle('playing',true);this.updateHud();$('room').focus({preventScroll:true});
       if(this.lite)this.toast('慢慢走走，今晚为你留了一盏灯。');
@@ -74,6 +75,10 @@
     save({restart=false}={}){
       const key=this.storageKey;
       this.state.player={...this.scene.position,yaw:this.scene.yaw,pitch:this.scene.pitch};
+      if(visit){
+        this.raw=JSON.stringify(this.state);visit.writeProgress(this.raw);
+        return Promise.resolve(true);
+      }
       try{
         const latest=localStorage.getItem(key);
         if(!restart&&latest&&latest!==this.raw){
@@ -268,6 +273,7 @@
     }
     finishLetter(){
       const handoff=this.storageKey+':ending',data=JSON.stringify(this.state);
+      if(visit){visit.writeProgress(data);if(host.ending())return;}
       let available=false;
       try{sessionStorage.setItem(handoff,data);available=sessionStorage.getItem(handoff)===data;}catch{}
       if(!available){try{const progress=JSON.parse(this.readRaw()||'null');available=progress?.blown===true;}catch{}}
@@ -289,7 +295,7 @@
     album(){this.modal('把心意，收藏成一本书','每一页，都有一段属于你的时光。','▤','你的心意手帐');const grid=element('div',undefined,'album-grid');for(const id of IDS){const m=this.config.memories[id],found=this.state.hearts.includes(id),b=element('button',undefined,'album-entry');b.disabled=!found;b.append(element('span',found?m.icon:'·'));b.append(element('div',found?m.title:'还在小屋里等你'));b.onclick=()=>this.memory(id);grid.append(b);}$('modal-body').append(grid);this.action('合上手帐',()=>this.closeModal());}
     guide(){
       this.modal('小屋线索地图',this.isPhone()?'左手移动，右手滑动看四周。点击下面的地点，就能直接走过去。':'WASD 行走，拖动看四周，也可以点选地点自动走近。','⌂','地图可选，发现的顺序由你决定');
-      const grid=element('div',undefined,'guide-grid');for(const [id,t]of Object.entries(this.scene.targets)){const b=element('button',t.name);b.dataset.go=id;if(this.state.hearts.includes(id))b.textContent='✓ '+t.name;b.disabled=!this.started;b.onclick=()=>{this.closeModal();if(this.scene.goTo(id,()=>this.inspect(id)))this.toast('正在走近'+t.name+'……');else this.toast('先移开一点，再试着走近。');};grid.append(b);}$('modal-body').append(grid);this.action('继续自己走',()=>this.closeModal());if(!this.lite)this.action('切换轻量模式',async()=>{if(this.started)await this.save();const url=new URL(location.href);url.searchParams.set('mode','lite');location.href=url.href;},false);
+      const grid=element('div',undefined,'guide-grid');for(const [id,t]of Object.entries(this.scene.targets)){const b=element('button',t.name);b.dataset.go=id;if(this.state.hearts.includes(id))b.textContent='✓ '+t.name;b.disabled=!this.started;b.onclick=()=>{this.closeModal();if(this.scene.goTo(id,()=>this.inspect(id)))this.toast('正在走近'+t.name+'……');else this.toast('先移开一点，再试着走近。');};grid.append(b);}$('modal-body').append(grid);this.action('继续自己走',()=>this.closeModal());if(visit)this.action('从信封重新开始',()=>{this.modal('从信封重新开始？','这次找到的彩蛋、许下的愿望和房间状态会重置。成长相册里的照片和备注不会变。','↻');this.action('重新开始',()=>{this.closeModal();host.restart();});this.action('接着逛',()=>this.closeModal(),false);},false);if(!this.lite)this.action('切换轻量模式',async()=>{if(this.started)await this.save();const url=new URL(location.href);url.searchParams.set('mode','lite');location.href=url.href;},false);
     }
     updateHud(){
       $('first-letter').hidden=!this.started||!this.entryHint||!!this.state.hearts.length;

@@ -4,15 +4,20 @@
   const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
   const seenName=(new URLSearchParams(location.hash.slice(1)).get('to')||'').trim();
   const name=/^[\p{L}\p{M}· ]{1,24}$/u.test(seenName)?seenName:'寿星';
-  const key='candle-room-v3:'+name;
   const params=new URLSearchParams(location.search),roomKey='birthday-room.web.v1:'+name;
   const score=new RoomScore();
   const shell=by('gift-app'),stage=by('gift-room-frame');let roomTimer=0;
+  let visitProgress=null, acceptingProgress=false;
   function savedRoomEnding(fromRoom=false){
     if(!fromRoom&&params.get('ending')!=='room')return null;
     try{
-      let raw=null;try{raw=sessionStorage.getItem(roomKey+':ending');}catch{}
-      if(!raw)try{raw=localStorage.getItem(roomKey);}catch{}
+      // The embedded room can only read the current visit. The separate room
+      // may still hand off its final letter via its existing standalone route.
+      let raw=fromRoom?visitProgress:null;
+      if(!fromRoom){
+        try{raw=sessionStorage.getItem(roomKey+':ending');}catch{}
+        if(!raw)try{raw=localStorage.getItem(roomKey);}catch{}
+      }
       const state=JSON.parse(raw||'null');
       if(!state?.blown||!state.opened||!Array.isArray(state.hearts))return null;
       return {postcard:typeof state.postcard==='string'&&['愿你有勇气','愿你有闲暇','愿你有好奇心'].includes(state.postcard)?state.postcard:'',wish:typeof state.wish==='string'?state.wish.slice(0,120):''};
@@ -33,26 +38,32 @@
     ['cat','熟睡的橘猫',22,58,'⌁'],['gift','中央礼盒',53,77,'✧']
   ];
   let state={collected:[],finished:false},lastFocus=null,opening=false,sound=false,audio=null,clockStop=null;
-  try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s&&Array.isArray(s.collected)){state.collected=ids.filter(x=>s.collected.includes(x));state.finished=s.finished===true;}}catch{}
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
   const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,motion?0:ms));
   const buttons=new Map();
   by('dedication').textContent=name==='寿星'?'致今天的寿星':'致 '+name;
-  by('old-room').href='room-3d.html?v=frame'+location.hash;
+  by('old-room').href='room-3d.html?v=replay'+location.hash;
   function page(id){for(const x of ['cover','room-screen','ending'])by(x).hidden=x!==id;window.scrollTo(0,0);}
   function detachRoom(){
-    clearTimeout(roomTimer);by('room-loading').hidden=true;stage.hidden=true;stage.removeAttribute('src');shell.hidden=false;document.body.classList.remove('in-gift-room');
+    acceptingProgress=false;clearTimeout(roomTimer);by('room-loading').hidden=true;stage.hidden=true;stage.removeAttribute('src');shell.hidden=false;document.body.classList.remove('in-gift-room');
   }
   function walkIn(){
-    stage.src='./room-3d.html?play=1&embed=1&v=frame'+location.hash;
+    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=replay'+location.hash;
     by('room-loading').hidden=false;by('room-direct').hidden=true;
-    by('room-direct').href='./room-3d.html?v=frame'+location.hash;
+    by('room-direct').href='./room-3d.html?v=replay'+location.hash;
     clearTimeout(roomTimer);roomTimer=setTimeout(()=>{by('room-direct').hidden=false;},6500);
     shell.hidden=true;stage.hidden=false;document.body.classList.add('in-gift-room');score.setPhase('room');opening=false;
   }
   window.GiftPlayback={
     score,
+    readProgress(){return visitProgress;},
+    writeProgress(raw){if(acceptingProgress)visitProgress=raw;},
+    restart(){
+      // Detach first: any last save from the old frame belongs to that visit.
+      window.GiftPlayback.cover();
+      visitProgress=null;roomEnding=null;letterRead=false;
+      state={collected:[],finished:false};by('blow').disabled=false;refresh();
+    },
     ready(){clearTimeout(roomTimer);by('room-loading').hidden=true;},
     cover(){detachRoom();page('cover');opening=false;score.stop();score.rewind();score.setPhase('opening');by('open-gift-page').focus({preventScroll:true});},
     ending(){const prepared=savedRoomEnding(true);if(!prepared)return false;roomEnding=prepared;detachRoom();end(true);return true;},
@@ -98,7 +109,7 @@
   }
   function earn(id){
     if(!state.collected.includes(id))state.collected.push(id);
-    save();refresh();tone([523,659,784]);announce('已找到 '+state.collected.length+' 份心意');card(id,true);
+    refresh();tone([523,659,784]);announce('已找到 '+state.collected.length+' 份心意');card(id,true);
   }
   function openSpot(id){
     tone([392]);
@@ -188,8 +199,10 @@
   else if(portrait.addListener)portrait.addListener(checkTurn);
   window.addEventListener('resize',checkTurn);
   window.addEventListener('pageshow',e=>{
-    if(e.persisted&&!waitingToTurn){opening=false;by('cover').classList.remove('opening');}
+    if(e.persisted&&params.get('ending')!=='room')location.reload();
+    else if(e.persisted&&!waitingToTurn){opening=false;by('cover').classList.remove('opening');}
   });
+  window.addEventListener('hashchange',()=>location.reload());
   turnPhone.addEventListener('cancel',e=>{
     e.preventDefault();waitingToTurn=false;opening=false;clearTimeout(turnTimer);turnPhone.close();score.stop();score.rewind();entryTrigger?.focus({preventScroll:true});
   });
@@ -209,7 +222,7 @@
   by('find-clue').onclick=next;by('open-notes').onclick=ledger;by('close-sheet').onclick=shut;
   by('shade').onclick=e=>{if(e.target===by('shade'))shut();};
   by('back-cover').onclick=()=>window.GiftPlayback.cover();const backToRoom=()=>{if(roomEnding)walkIn();else{score.setPhase('room');page('room-screen');}};by('back-room').onclick=backToRoom;by('back-room-top').onclick=backToRoom;
-  by('blow').onclick=async()=>{if(state.finished)return;state.finished=true;save();by('blow').disabled=true;by('ending').classList.add('out');await wait(450);end(true);};
+  by('blow').onclick=async()=>{if(state.finished)return;state.finished=true;by('blow').disabled=true;by('ending').classList.add('out');await wait(450);end(true);};
   by('sound-toggle').onclick=()=>score.toggle();
   score.subscribe(on=>{by('sound-toggle').textContent=on?'♫ 关闭音乐':'♫ 打开音乐';by('sound-toggle').setAttribute('aria-pressed',String(on));});
   document.addEventListener('keydown',e=>{
