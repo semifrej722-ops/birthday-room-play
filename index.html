@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17251f"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="有一封信，留给今天的你"><meta property="og:description" content="推开小屋的门，里面有一份生日礼物。">
+  <title>给二十岁的你 · 生日小屋</title>
+  <link rel="preload" as="image" href="assets/birthday-room.webp">
+  <link rel="stylesheet" href="gift.css?v=12"><script src="birthday-clock.js?v=2" defer></script><script src="orientation.js?v=2" defer></script><script src="soundtrack.js?v=2" defer></script><script src="gift.js?v=17" defer></script>
+</head>
+<body>
+<main id="gift-app" class="app">
+  <section id="cover" class="cover" aria-labelledby="cover-title">
+    <div class="cover-art" aria-hidden="true"></div>
+    <div class="cover-frame" aria-hidden="true"></div>
+    <header class="cover-top"><span>留给今天的你</span><span aria-hidden="true">✧</span></header>
+    <div class="cover-inner">
+      <p class="kicker">A LETTER FOR YOUR TWENTIES</p>
+      <h1 id="cover-title">给二十岁的你</h1>
+      <p id="dedication" class="dedication">致今天的寿星</p>
+      <button type="button" id="open-letter" class="envelope" aria-label="拆开生日信封"><span class="envelope-paper"></span><span class="envelope-seal" aria-hidden="true">灯</span></button>
+      <p id="cover-caption" class="cover-caption">今晚，有一盏灯留给你。</p>
+      <button type="button" class="gold-button" id="open-gift-page">拆开信封，进小屋</button>
+    </div>
+  </section>
+  <dialog id="turn-phone" aria-labelledby="turn-phone-title" aria-describedby="turn-phone-note">
+    <div class="turn-icon" aria-hidden="true">
+      <svg viewBox="0 0 104 74" width="104" height="74" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="35" y="8" width="34" height="58" rx="8" stroke-dasharray="4 5" opacity=".38"/>
+        <path d="M73 12c11 5 17 13 17 23m-5-5 5 5 5-5" opacity=".9"/>
+        <g class="turn-device"><rect x="35" y="8" width="34" height="58" rx="8"/><path d="M48 15h8m-9 43h10" opacity=".64"/></g>
+      </svg>
+    </div>
+    <p class="kicker">进门之前</p>
+    <h2 id="turn-phone-title">请把手机横过来</h2>
+    <p id="turn-phone-note">小屋会自动切成横屏画面。<br>不用打开手机的自动旋转。</p>
+    <button type="button" id="turn-phone-skip" class="quiet">打开小屋</button><button type="button" class="quiet" id="rotate-audio" aria-pressed="false">♫ 打开音乐</button>
+  </dialog>
+  <section id="room-screen" class="room-screen" hidden aria-labelledby="room-title">
+    <header class="room-head">
+      <div><p class="kicker">20TH BIRTHDAY</p><h2 id="room-title">为你留了一盏灯</h2></div>
+      <button type="button" id="sound-toggle" aria-pressed="false" class="quiet">♫ 声音关</button>
+    </header>
+    <figure class="scene" aria-label="可以探索的生日小屋">
+      <img class="scene-art" width="1024" height="1536" src="assets/birthday-room.webp" alt="傍晚亮起灯的书房，书架、唱片机和橘猫围着桌上的礼盒">
+      <div class="scene-glow" aria-hidden="true"></div>
+      <div class="spots" id="spots"></div>
+      <figcaption id="first-hint" class="hint-chip">点亮房间里的五处微光</figcaption>
+    </figure>
+    <footer class="room-bottom">
+      <div class="progress"><span id="room-count">已找到 0 / 5</span><span id="progress-dots" class="beads" aria-hidden="true"></span></div>
+      <div class="bottom-actions"><button type="button" class="cream-button" id="find-clue">找下一条线索</button><button type="button" class="cream-button outline" id="open-notes">心意册</button></div>
+      <div class="room-links"><button type="button" class="quiet" id="back-cover">回到信封</button><a class="quiet" id="old-room" href="room-3d.html">原来的 3D 小屋</a></div>
+    </footer>
+  </section>
+  <section id="ending" class="ending" hidden aria-labelledby="ending-title">
+    <button type="button" id="back-room-top" class="quiet">← 回小屋</button>
+    <button type="button" id="letter-audio" class="quiet" aria-pressed="false">♫ 打开音乐</button>
+    <div class="ending-room" aria-hidden="true"></div><div class="end-glow" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div>
+    <p class="kicker">THE BEST IS STILL AHEAD</p>
+    <h2 id="ending-title">先许个愿吧</h2>
+    <p id="ending-subtitle" class="dedication">不用说出来，给未来的自己就好。</p>
+    <div class="cake" id="cake" aria-hidden="true"><div class="flame"></div><div class="candle"></div><div class="icing"></div><div class="cake-body"></div><div class="stand"></div></div>
+    <button type="button" id="blow" class="gold-button">点一下，吹灭蜡烛</button>
+    <button type="button" id="light-the-letter" class="gold-button" hidden>✧ 点灯读生日信</button>
+    <article id="ending-letter" class="end-letter" hidden>
+      <header class="letter-lantern">
+        <svg viewBox="0 0 50 64" width="40" height="51" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a4 4 0 0 1 8 0v5h-8zM11 25l8-8h12l8 8zM15 25l3 27h14l3-27M15 55h20v4H15zM25 35c-4 5-4 8 0 10 4-2 4-5 0-10zM6 34l4 2m34-2-4 2M9 47l4-1m28 1-4-1"/></svg>
+        <div><p class="kicker">为你留了一盏灯</p><span class="letter-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+      </header>
+      <p id="birthday-salutation" class="letter-salutation"></p>
+      <p>二十岁啦。不用急着把所有事都安排好。想了想，比起祝你事事顺利，我更想祝你：犯了错不用一直怪自己，忙的时候也记得吃顿热饭。哪天累了，能放心说一句“我今天想歇会儿”。</p>
+      <p>希望这一岁，你能多做一点自己喜欢的事。没想好以后做什么也没关系。去试一试，喜欢就接着做；走错了，回头也不丢人。</p>
+      <p>做这间小屋，不是想让你记住闯了几关。只是想在今天认真和你说一句：你的生日，有人记得。</p>
+      <p>蜡烛已经熄了，灯还亮着。往后有哪一天想歇一会儿，就回来坐坐。</p>
+      <p id="letter-personal-line" hidden></p><div id="saved-keepsakes" class="keepsakes" hidden></div><p class="sign">祝你二十岁，平平安安，也常常开心。<br><small>留给二十岁的你</small></p>
+      <button type="button" id="back-room" class="quiet">回小屋坐一会儿</button>
+    </article>
+  </section>
+</main>
+<iframe id="gift-room-frame" title="为你留了一盏灯 · 生日小屋" allow="autoplay" hidden></iframe>
+<div id="room-loading" class="room-loading" role="status" hidden><span>正在推开小屋的门</span><a id="room-direct" class="quiet" hidden>直接打开小屋</a></div>
+<div id="shade" class="shade" hidden>
+  <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <button type="button" id="close-sheet" class="close" aria-label="关闭">×</button>
+    <p class="sheet-kicker" id="sheet-kicker">小屋里的心意</p><h2 id="sheet-title"></h2>
+    <div id="sheet-body"></div><p id="sheet-feedback" class="feedback" role="status"></p>
+    <div id="sheet-actions" class="sheet-actions"></div>
+  </section>
+</div>
+<p id="announce" class="sr" role="status"></p>
+<noscript>打开 JavaScript 后，就能拆开这份礼物。</noscript>
+</body>
+</html>

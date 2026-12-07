@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title">
+  <title id="title">停在这一刻</title>
+  <rect width="320" height="200" fill="#b9e1d9"/>
+  <rect y="112" width="320" height="88" fill="#70b7b0"/>
+  <path d="M0 142 Q80 118 160 145 T320 140" fill="none" stroke="#e7f4df" stroke-width="8"/>
+  <rect x="48" y="48" width="224" height="82" rx="8" fill="#fff7e6" stroke="#456d6a" stroke-width="5"/>
+  <text x="160" y="98" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#385e5b">停在这一刻</text>
+</svg>

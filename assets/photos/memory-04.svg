@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title">
+  <title id="title">留声机的歌</title>
+  <rect width="320" height="200" fill="#dce9c8"/>
+  <path d="M0 164 Q80 120 160 164 T320 158 V200 H0Z" fill="#86aa72"/>
+  <g fill="#f4cc70"><circle cx="58" cy="68" r="13"/><circle cx="267" cy="80" r="13"/></g>
+  <g fill="#c9858a"><circle cx="84" cy="112" r="11"/><circle cx="235" cy="126" r="11"/></g>
+  <rect x="88" y="48" width="144" height="72" rx="8" fill="#fff7e6" stroke="#536c4a" stroke-width="5"/>
+  <text x="160" y="93" text-anchor="middle" font-family="sans-serif" font-size="21" fill="#465c3f">留声机的歌</text>
+</svg>
