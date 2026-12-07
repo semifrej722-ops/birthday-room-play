@@ -3,7 +3,7 @@
   if(window.BirthdayInvite && !await window.BirthdayInvite.open())return;
   const by=id=>document.getElementById(id);
   const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
-  const seenName=(new URLSearchParams(location.hash.slice(1)).get('to')||'').trim();
+  const seenName=(window.BirthdayClock.invitation().get('to')||'').trim();
   const name=/^[\p{L}\p{M}· ]{1,24}$/u.test(seenName)?seenName:'寿星';
   const params=new URLSearchParams(location.search),roomKey='birthday-room.web.v1:'+name;
   const score=new RoomScore();
@@ -43,15 +43,15 @@
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,motion?0:ms));
   const buttons=new Map();
   by('dedication').textContent=name==='寿星'?'致今天的寿星':'致 '+name;
-  by('old-room').href='room-3d.html?v=invite'+location.hash;
+  by('old-room').href='room-3d.html?v=compact'+location.hash;
   function page(id){for(const x of ['cover','room-screen','ending'])by(x).hidden=x!==id;window.scrollTo(0,0);}
   function detachRoom(){
     acceptingProgress=false;clearTimeout(roomTimer);by('room-loading').hidden=true;stage.hidden=true;stage.removeAttribute('src');shell.hidden=false;document.body.classList.remove('in-gift-room');
   }
   function walkIn(){
-    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=invite'+location.hash;
+    acceptingProgress=true;stage.src='./room-3d.html?play=1&embed=1&v=compact'+location.hash;
     by('room-loading').hidden=false;by('room-direct').hidden=true;
-    by('room-direct').href='./room-3d.html?v=invite'+location.hash;
+    by('room-direct').href='./room-3d.html?v=compact'+location.hash;
     clearTimeout(roomTimer);roomTimer=setTimeout(()=>{by('room-direct').hidden=false;},6500);
     shell.hidden=true;stage.hidden=false;document.body.classList.add('in-gift-room');score.setPhase('room');opening=false;
   }

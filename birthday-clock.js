@@ -1,7 +1,25 @@
 /* Times are local to the device. The gift clue is a separate calendar date. */
 (function(){
   'use strict';
-  const fragment=new URLSearchParams(location.hash.slice(1));
+  function invitation(){
+    const raw=location.hash.slice(1);
+    if(!raw.startsWith('g1.'))return new URLSearchParams(raw);
+    const p=new URLSearchParams(), packed=raw.slice(3);
+    if(!/^[A-Za-z0-9_-]{6,175}$/.test(packed))return p;
+    try {
+      const binary=atob(packed.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(packed.length/4)*4,'='));
+      const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+      const size=bytes[0]&127,portrait=(bytes[0]&128)!==0, end=3+size;
+      if(!size||size>96||bytes.length!==end+(portrait?32:0))return p;
+      const name=new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(3,end));
+      const date=String(bytes[1]*256+bytes[2]).padStart(4,'0');
+      if(!/^[\p{L}\p{M}· ]{1,24}$/u.test(name)||!/^(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/.test(date))return p;
+      p.set('to',name);p.set('mmdd',date);
+      if(portrait)p.set('portrait',btoa(binary.slice(end)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));
+    }catch{}
+    return p;
+  }
+  const fragment=invitation();
   const label=(fragment.get('to')||'').trim();
   const displayLabel=/^[\p{L}\p{M}· ]{1,24}$/u.test(label)?label:'寿星';
   const code=fragment.get('mmdd')||'';
@@ -19,5 +37,5 @@
     const paint=()=>{const time=read();element.textContent=time.label;};
     paint();const id=setInterval(paint,250);return ()=>clearInterval(id);
   };
-  window.BirthdayClock={displayLabel,birthdayCode,birthdayLabel,drawerHint,read,matches,bind};
+  window.BirthdayClock={invitation,displayLabel,birthdayCode,birthdayLabel,drawerHint,read,matches,bind};
 })();

@@ -1,6 +1,6 @@
 /* Optional link-only material. A page opened without a key never requests it. */
 (() => {
-  const token = new URLSearchParams(location.hash.slice(1)).get('portrait');
+  const token = window.BirthdayClock.invitation().get('portrait');
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token) || !globalThis.crypto?.subtle) return;
   const raw = Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/') + '='), c => c.charCodeAt(0));
   const unlocked = (async () => {

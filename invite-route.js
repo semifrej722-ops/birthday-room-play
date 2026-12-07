@@ -1,6 +1,6 @@
 /* Retire a specific legacy invitation without embedding its address or replacement token. */
 (() => {
-  const p=new URLSearchParams(location.hash.slice(1));
+  const p=window.BirthdayClock.invitation();
   const address=JSON.stringify([(p.get('to')||'').trim(),p.get('mmdd')||'']);
   const token=p.get('portrait')||'';
   const salt='nsYbapmzT3pd2rCIavaOg4xY';
